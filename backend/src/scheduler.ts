@@ -35,12 +35,20 @@ export class Scheduler {
         const durationTicks = durationMinutes * 60 * 1000;
         let tempFreeSlots: Array<{ start: number; end: number }> = [];
         const meetingId = randomUUID();
-
+        const timeNow = new Date(); 
+        const tickNow = timeNow.getTime();
+        
         for (let i = 0; i < this.freeSlots.length; i++) {
             const slot = this.freeSlots[i];
-            if (slot.end - slot.start >= durationTicks) {
+            
+            if (slot.end <= tickNow) continue;
+
+            const effectiveStart = Math.max(slot.start, tickNow) + 5 * 60 * 1000;
+            const remainingTime = slot.end - effectiveStart;
+
+            if (remainingTime >= durationTicks) {
                 // Schedule the meeting
-                const meetingStart = slot.start;
+                const meetingStart = effectiveStart;
                 const meetingEnd = meetingStart + durationTicks;
                 // Update the free slot
                 if (meetingEnd < slot.end) {
