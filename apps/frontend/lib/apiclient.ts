@@ -1,7 +1,7 @@
 // filepath: /home/sinosuke/Documents/oh/frontend/src/lib/apiclient.ts
 import { Meeting, ScheduleMeetingRequest } from '@/types/meeting';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://10.125.156.91:4000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 export interface RegisterVCRequest {
   name: string;
@@ -95,5 +95,46 @@ export class ApiClient {
     const result = await response.json();
     console.log('Registration successful:', result); // Debug log
     return result;
+  }
+
+  static async getStartupMeetings(startupId: string): Promise<Meeting[]> {
+    const response = await fetch(`${API_BASE_URL}/meetings/${startupId}`, {
+      credentials: 'include'
+    });
+    if (!response.ok) {
+      throw new Error('Failed to fetch startup meetings');
+    }
+    const data = await response.json();
+    return data.map((meeting: any) => ({
+      ...meeting,
+      start: new Date(meeting.start),
+      end: new Date(meeting.end)
+    }));
+  }
+
+  static async adminCompleteMeeting(meetingId: string, adminKey: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/admin/complete-meeting`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ meetingId, adminKey }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to complete meeting');
+    }
+  }
+
+  static async getRooms(): Promise<Array<{ id: number; name: string }>> {
+    const response = await fetch(`${API_BASE_URL}/rooms`, {
+      credentials: 'include'
+    });
+    if (!response.ok) {
+      throw new Error('Failed to fetch rooms');
+    }
+    return response.json();
   }
 }

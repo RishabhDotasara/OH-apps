@@ -20,6 +20,7 @@ export default function SchedulePage() {
 
     const vcId = searchParams.get('vc_id');
     const startupId = searchParams.get('startup_id');
+    const startupName = searchParams.get('startup_name');
 
     const scheduleWithDuration = async (durationMinutes: number) => {
         setSelectedDuration(durationMinutes);
@@ -38,7 +39,7 @@ export default function SchedulePage() {
             const meeting = await ApiClient.scheduleMeeting({
                 durationMinutes,
                 vc_id: vcId!,
-                startup_id: startupId!,
+                startup_id: startupId!,          startup_name: startupName!,
             });
 
             setProgress('Meeting scheduled successfully');
@@ -70,7 +71,7 @@ export default function SchedulePage() {
         });
     };
 
-    if (!vcId || !startupId) {
+    if (!vcId || !startupId || !startupName) {
         return (
             <div className="min-h-screen bg-white p-6">
                 <div className="mx-auto max-w-2xl">
@@ -82,9 +83,9 @@ export default function SchedulePage() {
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="text-center">
-                            <p className="text-gray-600">Missing required URL parameters: vc_id and startup_id</p>
+                            <p className="text-gray-600">Missing required URL parameters: vc_id, startup_id, and startup_name</p>
                             <p className="text-sm text-gray-500 mt-2">
-                                Example: /schedule?vc_id=vc123&startup_id=startup456
+                                Example: /schedule?vc_id=vc123&startup_id=startup456&startup_name=MyStartup
                             </p>
                         </CardContent>
                     </Card>
@@ -136,6 +137,10 @@ export default function SchedulePage() {
                         {showSelection && !loading && (
                             <div className="space-y-6">
                                 <div className="space-y-3 pt-4 border-t border-gray-200">
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-600">Startup Name:</span>
+                                        <span className="text-gray-900 font-semibold">{startupName}</span>
+                                    </div>
                                     <div className="flex justify-between">
                                         <span className="text-gray-600">VC ID:</span>
                                         <span className="text-gray-900 font-mono">{vcId}</span>
@@ -230,6 +235,12 @@ export default function SchedulePage() {
                                         </Badge>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-gray-600">Room:</span>
+                                        <Badge variant="outline" className="border-blue-300 text-blue-700 bg-blue-50">
+                                            {success.roomName}
+                                        </Badge>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-gray-600">Date:</span>
                                         <span className="text-gray-900">{formatDate(success.start)}</span>
                                     </div>
@@ -244,12 +255,12 @@ export default function SchedulePage() {
                                         <span className="text-gray-900">{selectedDuration} minutes</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-600">VC:</span>
-                                        <span className="text-gray-900 font-mono">{vcId}</span>
+                                        <span className="text-gray-600">Startup:</span>
+                                        <span className="text-gray-900 font-semibold">{startupName}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-600">Startup:</span>
-                                        <span className="text-gray-900 font-mono">{startupId}</span>
+                                        <span className="text-gray-600">VC:</span>
+                                        <span className="text-gray-900 font-mono">{vcId}</span>
                                     </div>
                                 </div>
 
@@ -277,6 +288,10 @@ export default function SchedulePage() {
                                 </div>
 
                                 <div className="space-y-3 pt-4 border-t border-gray-200">
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-600">Startup Name:</span>
+                                        <span className="text-gray-900 font-semibold">{startupName}</span>
+                                    </div>
                                     <div className="flex justify-between">
                                         <span className="text-gray-600">VC ID:</span>
                                         <span className="text-gray-900 font-mono">{vcId}</span>

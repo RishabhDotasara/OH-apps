@@ -94,10 +94,26 @@ export default function Dashboard() {
                         <h1 className="text-3xl font-bold text-gray-900">VC Dashboard</h1>
                         <p className="mt-2 text-gray-600">Monitor all active meetings</p>
                     </div>
-                    <Button onClick={fetchMeetings} variant="outline" size="sm">
-                        <RefreshCw className="mr-2 h-4 w-4" />
-                        Refresh
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button onClick={fetchMeetings} variant="outline" size="sm">
+                            <RefreshCw className="mr-2 h-4 w-4" />
+                            Refresh
+                        </Button>
+                        <Button 
+                            onClick={() => window.open('/admin', '_blank')} 
+                            variant="outline" 
+                            size="sm"
+                        >
+                            Admin Panel
+                        </Button>
+                        <Button 
+                            onClick={() => window.open('/startup-meetings', '_blank')} 
+                            variant="outline" 
+                            size="sm"
+                        >
+                            Startup View
+                        </Button>
+                    </div>
                 </div>
 
                 {error && (
@@ -161,6 +177,7 @@ export default function Dashboard() {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Meeting ID</TableHead>
+                                        <TableHead>Room</TableHead>
                                         <TableHead>Time</TableHead>
                                         <TableHead>Duration</TableHead>
                                         <TableHead>VC</TableHead>
@@ -178,6 +195,11 @@ export default function Dashboard() {
                                                 <TableRow key={meeting.id}>
                                                     <TableCell className="font-mono text-sm">
                                                         {meeting.id.substring(0, 8)}...
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge variant="outline" className="border-blue-300 text-blue-700 bg-blue-50">
+                                                            {meeting.roomName || `Room ${meeting.roomId}`}
+                                                        </Badge>
                                                     </TableCell>
                                                     <TableCell>
                                                         {formatTime(new Date(meeting.start))} - {formatTime(new Date(meeting.end))}
